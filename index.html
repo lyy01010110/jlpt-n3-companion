@@ -3189,11 +3189,14 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
   const UNKNOWN_ANSWER = "不知道";
   const INTENSIVE_START_DATE = "2026-10-22";
   const WEEK_TWO_START_DATE = "2026-10-26";
+  const WEEK_THREE_START_DATE = "2026-12-14";
+  const COURSE_KEYS = ["week1", "week2", "week3"];
   const N2_PLAN_START = "2026-11-02";
   function newPlanActive() { return beijingDateKey() >= N2_PLAN_START; }
   function planTimes(lesson) {
-    return newPlanActive() ? {morning:"45–60 分钟",night:"10–15 分钟"} :
-      {morning:isIntensiveCourseActive()?"30–40 分钟":lesson.morning,night:isIntensiveCourseActive()?"20–25 分钟":lesson.night};
+    return isIntensiveCourseActive()
+      ? {morning:"30–40 分钟",night:"20–25 分钟"}
+      : {morning:lesson.morning,night:lesson.night};
   }
   const defaultState = {
     version: DATA_VERSION,
@@ -3972,11 +3975,188 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     }
   ];
 
+  // 第三周：同机 Chrome 仅有 8 条旧事件、无完整学习日与周测。
+  // 以用户确认的首周完成 4 天、week2 已发布阶段和 N3 目标继续推进，不推断手机端数据。
+  const weekThreeLessons = [
+    {
+      ...weekTwoLessons[0],
+      day: "周一", title: "旧项回收：问候辨义与动作顺序",
+      focus: "おはよう / さようなら / 〜てから", goal: "修正旧错项，并读懂两个动作的先后顺序",
+      purpose: "先回收同机记录中唯一可确认的问候辨义错误，再进入本周第一个 N3 句型。",
+      exam: "N3 阅读常用「てから」标出先后顺序，先找动作边界能减少误读。",
+      assessmentLink: "可访问记录为 8 条旧事件、正确率 87.5%、提示率 25%、无周测；今天不加入 N2 预览。",
+      trap: "「おはよう」是早上好，「さようなら」是再见；「てから」前面的动作先发生。",
+      phrase: { title: "先做 A，再做 B", body: "「Aてから、B」表示完成 A 以后再做 B。", example: "朝ご飯を食べてから、学校へ行きます。" },
+      teaching: {
+        pattern: "Aてから、B",
+        meaning: "做完 A 以后，再做 B",
+        breakdown: [["朝ご飯を食べて", "吃完早饭"], ["から", "之后"], ["学校へ", "向学校"], ["行きます", "去"]],
+        examples: [
+          { jp: "朝ご飯を食べてから、学校へ行きます。", zh: "吃完早饭后去学校。", note: "食べる先发生，行く后发生。" },
+          { jp: "宿題をしてから、テレビを見ます。", zh: "做完作业后看电视。", note: "不要把两个动作的顺序倒过来。" }
+        ]
+      },
+      explainTitle: "先回收旧错项，再看动作边界",
+      explain: "先把「早上好 / 再见」重新连到正确表达，再用「てから」把两个动作分成前后两块。",
+      example: "おはよう＝早上好　さようなら＝再见　食べてから｜行きます",
+      reviewItems: [["おはよう", "早上好"], ["さようなら", "再见"], ["朝ご飯", "早饭"], ["宿題", "作业"], ["行きます", "去"]],
+      speech: "朝ご飯を食べてから、学校へ行きます。",
+      choice: { prompt: "「宿題をしてから、テレビを見ます」表示？", options: ["做完作业后看电视", "看完电视后做作业", "不做作业也看电视", "一边看电视一边做作业"], answer: "做完作业后看电视", ok: "正确。てから 前面的动作先发生。", bad: "先切开：宿題をして｜から｜テレビを見ます。", hint: "找 てから 前后的两个动作。" },
+      input: { prompt: "输入“早上好”对应的日语表达。", answer: "おはよう", hint: "输入 ohayou。" },
+      listen: { prompt: "播放后选择听到的问候。", speech: "おはよう", options: ["おはよう", "さようなら", "ありがとう"], answer: "おはよう" },
+      shadow: "おはよう。朝ご飯を食べてから、学校へ行きます。"
+    },
+    {
+      ...weekTwoLessons[1],
+      day: "周二", title: "N3 句型：一边做 A，一边做 B",
+      focus: "〜ながら / 同时进行", goal: "找出主要动作，并区分同时进行与先后顺序",
+      purpose: "承接周一的动作顺序，今天改为两个动作在同一时间段内进行。",
+      exam: "「ながら」常考动作关系；句末动作通常是叙述重点。",
+      assessmentLink: "没有新的完整学习日证据，保留词汇与假名巩固，不跳过基础。",
+      trap: "「ながら」不是“做完以后”；主要动作通常放在句末。",
+      phrase: { title: "两个动作同时进行", body: "「动词ます形去ます + ながら」表示一边做前项，一边做句末动作。", example: "音楽を聞きながら、勉強します。" },
+      teaching: {
+        pattern: "Vます（去ます）+ ながら、B",
+        meaning: "一边做 A，一边做 B",
+        breakdown: [["音楽を聞き", "听音乐"], ["ながら", "一边……"], ["勉強します", "学习，主要动作"], ["毎日", "每天"]],
+        examples: [
+          { jp: "音楽を聞きながら、勉強します。", zh: "一边听音乐，一边学习。", note: "句末的勉強します是叙述重点。" },
+          { jp: "歩きながら、友だちと話しました。", zh: "一边走路，一边和朋友说话。", note: "两个动作在同一时间段发生。" }
+        ]
+      },
+      explainTitle: "先找句末，再判断动作关系",
+      explain: "看到「ながら」先圈出前项伴随动作，再看句末的主要动作；与昨天的「てから」对比。",
+      example: "聞きながら｜勉強します　食べてから｜行きます",
+      reviewItems: [["音楽", "音乐"], ["聞きます", "听"], ["勉強します", "学习"], ["歩きます", "走路"], ["話します", "说话"]],
+      speech: "音楽を聞きながら、勉強します。",
+      choice: { prompt: "「歩きながら、友だちと話しました」表示？", options: ["一边走路一边和朋友说话", "走完以后才认识朋友", "因为说话所以不能走路", "决定不和朋友说话"], answer: "一边走路一边和朋友说话", ok: "正确。ながら表示同时进行。", bad: "歩きながら是“一边走路”。", hint: "两个动作有没有同时发生？" },
+      input: { prompt: "输入表示“一边……一边……”的句型「nagara」。", answer: "ながら", hint: "输入 nagara。" },
+      listen: { prompt: "播放后选择听到的句型。", speech: "聞きながら", options: ["聞きながら", "聞いてから", "聞くために"], answer: "聞きながら" },
+      shadow: "音楽を聞きながら、勉強します。"
+    },
+    {
+      ...weekTwoLessons[2],
+      day: "周三", title: "N3 句型：看起来要发生",
+      focus: "〜そうです（样态）", goal: "根据眼前迹象判断“看起来……”",
+      purpose: "从动作关系进入说话人的判断，训练阅读中的语气信息。",
+      exam: "N3 常区分样态「そう」与直接事实；题干会给出可观察的迹象。",
+      assessmentLink: "提示率高于门槛，今天只练一种「そう」用法，不叠加传闻用法。",
+      trap: "本课的「そう」表示眼前看起来，不表示“听说”。",
+      phrase: { title: "根据眼前迹象判断", body: "动词ます形去ます或形容词词干接「そうです」，表示看起来快要或似乎如此。", example: "雨が降りそうです。" },
+      teaching: {
+        pattern: "Vます（去ます）/ 形容词词干 + そうです",
+        meaning: "看起来要…… / 看起来很……",
+        breakdown: [["雨が", "雨"], ["降り", "下"], ["そうです", "看起来快要"], ["おいしそう", "看起来好吃"]],
+        examples: [
+          { jp: "空が暗いです。雨が降りそうです。", zh: "天空很暗，看起来要下雨。", note: "天空变暗是眼前可观察的迹象。" },
+          { jp: "このケーキはおいしそうです。", zh: "这个蛋糕看起来很好吃。", note: "说的是外观印象，不是已经吃过后的评价。" }
+        ]
+      },
+      explainTitle: "把迹象和判断分开",
+      explain: "先找前文给出的迹象，再看「そうです」后的判断；不要把“看起来”误当成确定事实。",
+      example: "空が暗い｜雨が降りそうです",
+      reviewItems: [["空", "天空"], ["暗い", "暗"], ["雨", "雨"], ["降ります", "下雨"], ["おいしい", "好吃"]],
+      speech: "空が暗いです。雨が降りそうです。",
+      choice: { prompt: "「空が暗いです。雨が降りそうです」最自然的意思是？", options: ["天很暗，看起来要下雨", "听说昨天一直下雨", "因为下雨所以天亮了", "决定下雨时出门"], answer: "天很暗，看起来要下雨", ok: "正确。这里根据眼前迹象判断。", bad: "空が暗い是迹象，降りそう是判断。", hint: "本课的 そう 是“看起来”。" },
+      input: { prompt: "输入“看起来好吃”「oishisou」。", answer: "おいしそう", hint: "输入 oishisou。" },
+      listen: { prompt: "播放后选择听到的判断。", speech: "雨が降りそうです", options: ["雨が降りそうです", "雨が降りました", "雨が降らないです"], answer: "雨が降りそうです" },
+      shadow: "空が暗いです。雨が降りそうです。"
+    },
+    {
+      ...weekTwoLessons[3],
+      day: "周四", title: "N3 句型：做完了与不小心",
+      focus: "〜てしまう / 〜てしまった", goal: "区分动作完成与遗憾语气",
+      purpose: "继续训练句末语气，理解同一形式在语境中的两种常见作用。",
+      exam: "「てしまう」常靠上下文判断是“全部完成”还是“不小心/遗憾”。",
+      assessmentLink: "继续使用短句与明确语境，避免在缺少新记录时突然增加难度。",
+      trap: "不要一看到「てしまう」就只译成“糟了”；中性语境也可表示彻底完成。",
+      phrase: { title: "完成，或带着遗憾发生", body: "「Vてしまう」可表示动作全部完成，也可在负面语境中表示不小心或遗憾。", example: "大切なかぎを忘れてしまいました。" },
+      teaching: {
+        pattern: "Vて + しまう",
+        meaning: "做完…… / 不小心做了……",
+        breakdown: [["大切なかぎを", "重要的钥匙"], ["忘れて", "忘记"], ["しまいました", "不小心……了"], ["全部", "全部"]],
+        examples: [
+          { jp: "大切なかぎを忘れてしまいました。", zh: "不小心忘了重要的钥匙。", note: "“重要的钥匙”让句子带有遗憾语气。" },
+          { jp: "この本を一日で読んでしまいました。", zh: "一天就把这本书读完了。", note: "这里强调动作彻底完成，不一定负面。" }
+        ]
+      },
+      explainTitle: "先看语境是遗憾还是完成",
+      explain: "圈出「てしまう」前的动作，再用周围词判断语气：重要物品忘记是遗憾，整本读完是完成。",
+      example: "忘れてしまった＝不小心忘了　読んでしまった＝读完了",
+      reviewItems: [["大切", "重要"], ["かぎ", "钥匙"], ["忘れます", "忘记"], ["読みます", "读"], ["全部", "全部"]],
+      speech: "大切なかぎを忘れてしまいました。",
+      choice: { prompt: "「この本を一日で読んでしまいました」表示？", options: ["一天就把书读完了", "忘记带这本书", "一天只读了一页", "决定明天开始读"], answer: "一天就把书读完了", ok: "正确。这里强调全部完成。", bad: "一日で给出范围，読んでしまいました表示读完。", hint: "语境是遗憾，还是彻底完成？" },
+      input: { prompt: "输入句型核心「teshimau」。", answer: "てしまう", hint: "输入 teshimau。" },
+      listen: { prompt: "播放后选择听到的表达。", speech: "忘れてしまいました", options: ["忘れてしまいました", "忘れないようにしました", "忘れてから行きました"], answer: "忘れてしまいました" },
+      shadow: "大切なかぎを忘れてしまいました。"
+    },
+    {
+      ...weekTwoLessons[4],
+      day: "周五", title: "N3 句型：条件与建议",
+      focus: "〜なら / 〜ば", goal: "根据对方条件给出建议，并识别一般条件",
+      purpose: "把前几天的判断与动作关系推进到条件句，为 N3 阅读的假设关系打底。",
+      exam: "N3 会用多个条件形式干扰；先判断是承接话题的建议，还是一般条件。",
+      assessmentLink: "同机记录未达到 N2 门槛，今天仍只安排 N3 核心题。",
+      trap: "「なら」常承接对方提到的条件；「ば」常表达满足条件后的结果。",
+      phrase: { title: "如果是这个条件", body: "「名词/普通形 + なら」常用于承接话题给建议；「〜ば」表示如果条件成立。", example: "京都へ行くなら、春がいいです。" },
+      teaching: {
+        pattern: "Aなら、B / Aば、B",
+        meaning: "如果是 A，就 B / 如果 A，就 B",
+        breakdown: [["京都へ行く", "去京都"], ["なら", "如果是这个打算"], ["春が", "春天"], ["いいです", "比较好"]],
+        examples: [
+          { jp: "京都へ行くなら、春がいいです。", zh: "如果要去京都，春天比较好。", note: "承接“去京都”这个话题给出建议。" },
+          { jp: "時間があれば、復習します。", zh: "如果有时间，就复习。", note: "あれば给出条件，后句说明结果。" }
+        ]
+      },
+      explainTitle: "先标条件，再看结果或建议",
+      explain: "读到「なら / ば」先在旁边写“如果”，再检查后句是在给建议还是描述结果。",
+      example: "京都へ行く｜なら｜春がいい　時間があれ｜ば｜復習する",
+      reviewItems: [["京都", "京都"], ["春", "春天"], ["時間", "时间"], ["復習します", "复习"], ["いい", "好"]],
+      speech: "京都へ行くなら、春がいいです。",
+      choice: { prompt: "「時間があれば、復習します」表示？", options: ["如果有时间就复习", "复习以后才有时间", "即使没时间也不复习", "因为复习所以迟到"], answer: "如果有时间就复习", ok: "正确。あれば给出条件。", bad: "先切开：時間があれば｜復習します。", hint: "把 ば 先标成“如果”。" },
+      input: { prompt: "输入表示“如果是……”的「nara」。", answer: "なら", hint: "输入 nara。" },
+      listen: { prompt: "播放后选择听到的建议。", speech: "京都へ行くなら、春がいいです", options: ["京都へ行くなら、春がいいです", "京都へ行ってから、春になります", "京都へ行きながら、勉強します"], answer: "京都へ行くなら、春がいいです" },
+      shadow: "京都へ行くなら、春がいいです。"
+    },
+    {
+      ...weekTwoLessons[5],
+      day: "周六", title: "N3 综合短阅读：顺序、判断与条件",
+      focus: "てから / ながら / そう / てしまう / なら", goal: "完成综合短阅读并参加本周测验",
+      purpose: "把本周五组关系放进同一段文字，检查能否先定位标记再作答。",
+      exam: "N3 短阅读的关键是找到顺序、同时、样态、遗憾和条件，不需要逐字翻译。",
+      assessmentLink: "周测会从本周实际作答题目中抽取；无作答时不会伪造测验结果。",
+      trap: "题目问原因、顺序或建议时，只回到对应标记附近，不要被其他熟词带偏。",
+      phrase: { title: "先圈句型标记，再回答问题", body: "阅读时依次圈出「てから / ながら / そう / てしまう / なら」，再判断句间关系。", example: "雨が降りそうなら、かさを持って行きます。" },
+      teaching: {
+        pattern: "迹象 + そうなら、行动 / Aてから、B",
+        meaning: "如果看起来要……就…… / 做完 A 再做 B",
+        breakdown: [["雨が降りそう", "看起来要下雨"], ["なら", "如果是这样"], ["かさを持って", "带伞"], ["行きます", "去"]],
+        examples: [
+          { jp: "雨が降りそうなら、かさを持って行きます。", zh: "如果看起来要下雨，就带伞去。", note: "そう给出判断，なら把判断变成行动条件。" },
+          { jp: "仕事が終わってから、買い物に行きます。", zh: "工作结束后去买东西。", note: "先完成工作，再去购物。" }
+        ]
+      },
+      explainTitle: "综合阅读仍然先找关系标记",
+      explain: "先圈句型标记，再在两侧写出“顺序、同时、看起来、遗憾、条件”，最后回到题干。",
+      example: "降りそう｜なら｜かさを持つ　終わって｜から｜買い物に行く",
+      reviewItems: [["雨", "雨"], ["かさ", "伞"], ["仕事", "工作"], ["終わります", "结束"], ["買い物", "购物"]],
+      speech: "雨が降りそうなら、かさを持って行きます。",
+      choice: { prompt: "「雨が降りそうなら、かさを持って行きます」为什么带伞？", options: ["因为看起来要下雨", "因为已经下完雨", "因为忘记了工作", "因为要一边走一边学习"], answer: "因为看起来要下雨", ok: "正确。降りそう是迹象，なら引出行动。", bad: "先定位 降りそうなら。", hint: "找出行动成立的条件。" },
+      input: { prompt: "输入表示“看起来要下雨”的核心「furisou」。", answer: "降りそう", hint: "输入 furisou。" },
+      listen: { prompt: "播放后选择听到的条件句。", speech: "雨が降りそうなら、かさを持って行きます", options: ["雨が降りそうなら、かさを持って行きます", "雨が降ってから、かさを買いました", "雨を見ながら、家に帰ります"], answer: "雨が降りそうなら、かさを持って行きます" },
+      shadow: "雨が降りそうなら、かさを持って行きます。仕事が終わってから、買い物に行きます。"
+    }
+  ];
+
   function beijingDateKey() {
     return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
   }
+  function defaultCourseKey() {
+    const date = beijingDateKey();
+    return date >= WEEK_THREE_START_DATE ? "week3" : date >= WEEK_TWO_START_DATE ? "week2" : "week1";
+  }
   function currentCourseKey() {
-    return state.activeCourseKey || "week1";
+    return state.activeCourseKey || defaultCourseKey();
   }
   function isIntensiveCourseActive() {
     const preview = new URLSearchParams(location.search).get("previewIntensive") === "1";
@@ -4160,7 +4340,9 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     return { lessons: defaultLessons, packs: defaultPacks };
   }
   function courseForKey(key) {
-    return key === "week2" ? { lessons: weekTwoLessons, packs: defaultPacks } : weekOneCourse();
+    if (key === "week3") return { lessons: weekThreeLessons, packs: defaultPacks };
+    if (key === "week2") return { lessons: weekTwoLessons, packs: defaultPacks };
+    return weekOneCourse();
   }
   function activeCourse() {
     return courseForKey(currentCourseKey());
@@ -4254,7 +4436,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     return freshState();
   }
   function freshState() {
-    return { ...defaultState, activeCourseKey: "week1", courseIntensity: "standard", answers: {}, completedDays: [], completedDaysByCourse: {}, lessonAnswers: {}, lessonInputs: {}, lessonParts: {}, mastery: {}, events: [], katakanaAnswers: {}, katakanaSkippedGroups: [], equippedAccessories: {}, weeklyQuiz: { current: null, history: [] } };
+    return { ...defaultState, activeCourseKey: defaultCourseKey(), courseIntensity: "intensive", answers: {}, completedDays: [], completedDaysByCourse: {}, lessonAnswers: {}, lessonInputs: {}, lessonParts: {}, mastery: {}, events: [], katakanaAnswers: {}, katakanaSkippedGroups: [], equippedAccessories: {}, weeklyQuiz: { current: null, history: [] } };
   }
   function sanitizeState(raw) {
     const safe = raw && typeof raw === "object" ? raw : {};
@@ -4270,7 +4452,9 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     if (!Object.prototype.hasOwnProperty.call(validEquipped, "back") && hasStudied) validEquipped.back = "daily_01";
     return {
       ...freshState(), ...safe, version: DATA_VERSION,
-      activeCourseKey: ["week1", "week2"].includes(safe.activeCourseKey) ? safe.activeCourseKey : (beijingDateKey() >= WEEK_TWO_START_DATE ? "week2" : "week1"),
+      activeCourseKey: COURSE_KEYS.includes(safe.activeCourseKey) && safe.activeCourseKey === defaultCourseKey()
+        ? safe.activeCourseKey
+        : defaultCourseKey(),
       activeDay: Number.isInteger(safe.activeDay) && safe.activeDay >= 0 && safe.activeDay < defaultLessons.length ? safe.activeDay : 0,
       activePeriod: ["morning", "night"].includes(safe.activePeriod) ? safe.activePeriod : "morning",
       courseIntensity: ["standard", "intensive"].includes(safe.courseIntensity) ? safe.courseIntensity : "intensive",
@@ -4499,7 +4683,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     const extra = /^lesson:(?:(week\d+):)?(\d+):(rapid|visual|inputx|phrase|review|challenge|listenx|wrap|boost|recall|dictate|apply|fresh):(\d+)$/.exec(id);
     if (extra) {
       const courseKey = extra[1] || "week1", day = Number(extra[2]) - 1, section = extra[3], index = Number(extra[4]);
-      if (!["week1","week2"].includes(courseKey) || !courseForKey(courseKey).lessons[day]) return null;
+      if (!COURSE_KEYS.includes(courseKey) || !courseForKey(courseKey).lessons[day]) return null;
       const pack = coursePackForKey(day, courseKey);
       const bucket = { rapid:"rapidDrills",visual:"visualDrills",inputx:"inputDrills",phrase:"phraseDrills",review:"reviewDrills",challenge:"challengeDrills",listenx:"listenDrills",wrap:"wrapUp",boost:"boostDrills",recall:"recallDrills",dictate:"dictateDrills",apply:"applyDrills",fresh:"freshDrills" };
       const task = pack[bucket[section]]?.[index];
@@ -4516,7 +4700,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     return `<div class="lesson-step lesson-group"><div class="step-label">${stepLabel}</div><h3>${title}</h3><p>${description}</p><div class="task-stack">${tasks.map((task, taskIndex) => {
       const id = lessonTaskId(dayIndex, section, taskIndex);
       const saved = task.type === "input" ? (state.lessonInputs[id] || "") : (state.lessonAnswers[id] || "");
-      return `<article class="subtask-card"><p class="subtask-kicker">练习 ${taskIndex + 1}${task.level ? `<span class="task-level">${task.level}</span>` : ""}</p><h4>${task.prompt}</h4>${task.speech ? `<div class="audio-box compact"><button class="btn btn-secondary btn-small" type="button" data-play-task="${id}">播放</button><span>可重复播放；提交后看解析。</span></div>` : ""}${task.type === "input" ? `<input class="text-answer subtask-input" lang="ja" autocomplete="off" data-task-input="${id}" placeholder="${escapeHtml(task.evidence ? "独立输入；不会可填「不知道」" : task.hint || "")}" value="${escapeHtml(saved)}">` : `<fieldset class="practice compact">${task.options.map(option => `<label><input type="radio" name="${id}" value="${escapeHtml(option)}" ${saved === option ? "checked" : ""}> ${escapeHtml(option)}</label>`).join("")}</fieldset>`}<div class="subtask-actions">${task.hint ? `<button type="button" class="btn btn-quiet btn-small" data-show-hint="${id}">提示</button>` : ""}<button type="button" class="btn btn-secondary btn-small" data-check-task="${id}">检查本题</button></div><p id="feedback-${domSafeId(id)}" class="feedback" role="status"></p></article>`;
+      return `<article class="subtask-card"><p class="subtask-kicker">讲解后练习 · ${taskIndex + 1}${task.level ? `<span class="task-level">${task.level}</span>` : ""}</p><h4>${task.prompt}</h4>${task.speech ? `<div class="audio-box compact"><button class="btn btn-secondary btn-small" type="button" data-play-task="${id}">播放</button><span>可重复播放；提交后看解析。</span></div>` : ""}${task.type === "input" ? `<input class="text-answer subtask-input" lang="ja" autocomplete="off" data-task-input="${id}" placeholder="${escapeHtml(task.evidence ? "独立输入；不会可填「不知道」" : task.hint || "")}" value="${escapeHtml(saved)}">` : `<fieldset class="practice compact">${task.options.map(option => `<label><input type="radio" name="${id}" value="${escapeHtml(option)}" ${saved === option ? "checked" : ""}> ${escapeHtml(option)}</label>`).join("")}</fieldset>`}<div class="subtask-actions">${task.hint ? `<button type="button" class="btn btn-quiet btn-small" data-show-hint="${id}">提示</button>` : ""}<button type="button" class="btn btn-secondary btn-small" data-check-task="${id}">检查本题</button></div><p id="feedback-${domSafeId(id)}" class="feedback" role="status"></p></article>`;
     }).join("")}</div></div>`;
   }
   function recordAnswer({ id, source, answer, correct, hint = false, durationMs = 0 }) {
@@ -4904,9 +5088,11 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     const intensiveActive = isIntensiveCourseActive();
     const {morning:morningTime,night:nightTime} = planTimes(lesson);
     const pet = currentCompanionLevel();
-    const courseLines = currentCourseKey() === "week2"
-      ? ["先补齐上周收尾，再从词块进入短句。", "先找句末动作，再看助词前面的词。", "看到「ない」先标记否定，不被关键词带偏。", "先找连接词，再判断原因、结果和目的。", "今天正式进入 N3，重点分清变化和决定。", "短阅读不用逐字翻译，先定位连接关系。"]
-      : ["今天系统学 あ行和か行；完成快且准确就可以前进。", "今天系统学 さ行和た行，重点单独记 shi、chi、tsu。", "字符会变多，但我们只抓相似字和最短回应。", "清音快收齐了，给每个假名留一拍。", "小っ是一拍安静的停顿，我们一起听清。", "今天随机复现全部平假名，不依赖顺序猜答案。"];
+    const courseLines = currentCourseKey() === "week3"
+      ? ["先修正问候辨义，再判断两个动作的顺序。", "句末是主要动作；ながら 前是伴随动作。", "先找眼前迹象，再判断“看起来”。", "结合语境判断是完成还是遗憾。", "先圈条件，再看后句的结果或建议。", "综合阅读先圈关系标记，不逐字硬译。"]
+      : currentCourseKey() === "week2"
+        ? ["先补齐上周收尾，再从词块进入短句。", "先找句末动作，再看助词前面的词。", "看到「ない」先标记否定，不被关键词带偏。", "先找连接词，再判断原因、结果和目的。", "今天正式进入 N3，重点分清变化和决定。", "短阅读不用逐字翻译，先定位连接关系。"]
+        : ["今天系统学 あ行和か行；完成快且准确就可以前进。", "今天系统学 さ行和た行，重点单独记 shi、chi、tsu。", "字符会变多，但我们只抓相似字和最短回应。", "清音快收齐了，给每个假名留一拍。", "小っ是一拍安静的停顿，我们一起听清。", "今天随机复现全部平假名，不依赖顺序猜答案。"];
     const companionLine = courseLines[state.activeDay % courseLines.length];
     $("#day-overview").innerHTML = `<div class="learning-focus"><h2>${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.focus)}</p><small>预计 · 上午 ${morningTime} / 晚间 ${nightTime}</small></div><aside class="learning-hint"><span aria-hidden="true">✧</span><p>${companionLine}</p></aside>`;
     $("#course-period-control").innerHTML = `<div class="period-switch" role="tablist" aria-label="学习时段"><button type="button" role="tab" aria-selected="${state.activePeriod === "morning"}" class="${state.activePeriod === "morning" ? "is-active" : ""}" data-period="morning"><span>上午 · 无声</span><strong>${morningProgress.done} / ${morningProgress.total} 题</strong><div class="period-mini-track"><i style="width:${progressPercent(morningProgress.done, morningProgress.total)}%"></i></div></button><button type="button" role="tab" aria-selected="${state.activePeriod === "night"}" class="${state.activePeriod === "night" ? "is-active" : ""}" data-period="night"><span>晚间 · 有声</span><strong>${nightProgress.done} / ${nightProgress.total} 题</strong><div class="period-mini-track night"><i style="width:${progressPercent(nightProgress.done, nightProgress.total)}%"></i></div></button></div><div class="intensity-status ${intensiveActive ? "is-active" : ""}"><span>强化模式</span><strong>${intensiveActive ? "已启用 · N2 按表现解锁" : "10 月 22 日启用"}</strong></div><p>${state.activePeriod === "morning" ? "当前仅显示上午课，不会播放声音。" : "请打开声音；录音仅保留在当前页面内存中。"}</p>`;
@@ -4932,7 +5118,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     $("strong",buttons[1]).textContent=`${night.done} / ${night.total} 项晚练`;
     $("#course-period-control > p").textContent=state.activePeriod==="morning"?"日间可戴耳机，不要求出声；新增量集中在这一段。":"只练当天已学内容，朗读一次、跟读一至两次；不另开新课。";
     $(".intensity-status").innerHTML="<span>备考目标</span><strong>2027 七月 N3 → 十二月 N2</strong>";
-    $("#day-overview .learning-focus small").textContent="建议试运行 · 日间 45–60 分钟 / 晚间 10–15 分钟";
+    $("#day-overview .learning-focus small").textContent="本周安排 · 日间 30–40 分钟 / 晚间 20–25 分钟";
   }
   function renderLesson(lesson, index) {
     const savedInput = state.lessonInputs[itemId(index, "input")] ?? state.lessonInputs[index] ?? "";
@@ -4981,7 +5167,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
       const depth=window.ModiDepth.build(lesson,index,currentCourseKey());
       $(".part-finish",morning).insertAdjacentHTML("beforebegin",
         `${renderTaskGroup(index,"recall","先做 · 上一课闭卷回忆","开始学习卷会先定位这里。先不翻词卡；若上一课尚未学，本次只作起点诊断。",pack.recallDrills,"回忆")}
-        <div class="lesson-step"><div class="step-label">串联讲解</div><h3>${currentCourseKey()==="week2"?"从词汇到句子关系":"把字形、声音和词义连起来"}</h3><p lang="ja">${escapeHtml(depth.text)}</p><p>${escapeHtml(depth.gloss)}</p><p>离开键盘，在纸上遮住答案写出这 4 个词，再回看核对。手写仅作自练，不计自动正确率。日间可拆成两段；45–60 分钟仍是试运行预算，不强制等待。</p></div>
+        <div class="lesson-step"><div class="step-label">串联讲解</div><h3>${currentCourseKey()==="week1"?"把字形、声音和词义连起来":"从词汇到句子关系"}</h3><p lang="ja">${escapeHtml(depth.text)}</p><p>${escapeHtml(depth.gloss)}</p><p>离开键盘，在纸上遮住答案写出这 4 个词，再回看核对。手写仅作自练，不计自动正确率；日间总量按 30–40 分钟安排。</p></div>
         ${renderTaskGroup(index,"dictate","词汇听写 · 无选项","已学词听音输入。音频来自设备日语语音合成；不是官方真题录音。",pack.dictateDrills,"听写")}
         ${renderTaskGroup(index,"apply","理解与分层精听","先独立理解，再填关键词、回收关键句。同一音频的后两步属于巩固，晚间再跟读。",pack.applyDrills,"应用")}`);
       $(".session-banner.morning strong",host).textContent=`日间 · 主学习与耳机听辨（${morningTime}）`;
@@ -5010,7 +5196,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     $("#check-listen").addEventListener("click", () => checkLessonAnswer(index, "listen", $(`input[name="lesson-listen"]:checked`)?.value, "#listen-feedback", "听对了。再播放一次并模仿这个音。", `再听一次。正确音形是「${lesson.listen.answer}」。`));
     $("#play-model").addEventListener("click", () => {
       const material=window.ModiDepth.build(lesson,index,currentCourseKey());
-      speak(newPlanActive()?material.words.map(w=>w[0]).join("。")+"。"+(currentCourseKey()==="week2"?window.ModiDepth.units[index].audio:""):lesson.speech);
+      speak(newPlanActive()?material.words.map(w=>w[0]).join("。")+"。"+(currentCourseKey()!=="week1"?window.ModiDepth.units[index].audio:""):lesson.speech);
     });
     $("#lesson-record").addEventListener("click", e => toggleRecording(e.currentTarget, $("#lesson-playback"), $("#record-status")));
     $("#lesson-playback").addEventListener("click", playRecordedAudio);
@@ -5420,7 +5606,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     show: showView, speak, kanaQuestions, begin: startAttempt, pet: currentCompanionLevel, avatar: renderCompanionAvatar, enterToday,
     wardrobe: companionWardrobe, toggleAccessory: id => toggleAccessory(id, false),
     selectCourse(key) {
-      if (!["week1", "week2"].includes(key)) return;
+      if (!COURSE_KEYS.includes(key)) return;
       state.activeCourseKey = key; alignToday(); saveState(); showView("course");
     },
     openLesson(day, period = "morning") {
@@ -5535,10 +5721,10 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     reading.innerHTML=`<summary><span><strong>本课讲解与例子</strong></span></summary><div class="lesson-step">${teachingContent||`<h3>${esc(lesson.explainTitle)}</h3><p>${esc(lesson.explain)}</p>`}<h3>连接声音和含义</h3><p lang="ja">${esc(material.text)}</p><p>${esc(material.gloss)}</p><p class="study-note">读懂例子，再尝试遮住说明解释规则。已学过的内容可快速核对。</p></div>`;
     $$("small",reading).forEach(n=>{if(n.textContent.includes("不播放声音"))n.textContent="可戴耳机核对声音，朗读留到晚间。";});
     const paper=document.createElement("details");paper.className="lesson-disclosure";paper.dataset.learningStep="write";
-    paper.innerHTML=`<summary><span><strong>遮答案书写与纠错</strong></span></summary><div class="lesson-step"><h3>看意思，离开键盘写日语</h3><div class="paper-prompts">${material.words.map((w,i)=>`<span>${i+1}. ${esc(w[1])}</span>`).join("")}</div><details class="question-recap"><summary>写完后核对</summary><p lang="ja">${esc(material.words.map(w=>w[0]).join(" · "))}</p></details><p>圈出漏音或错字，遮住参考再写一次。${core.courseKey()==="week2"?"再按本课句型写一句，并检查助词和词尾。":"最后打乱顺序，逐字检查已学假名。"}</p><p class="study-note">纸上自练只记完成，不算自动正确率。</p></div>`;
+    paper.innerHTML=`<summary><span><strong>遮答案书写与纠错</strong></span></summary><div class="lesson-step"><h3>看意思，离开键盘写日语</h3><div class="paper-prompts">${material.words.map((w,i)=>`<span>${i+1}. ${esc(w[1])}</span>`).join("")}</div><details class="question-recap"><summary>写完后核对</summary><p lang="ja">${esc(material.words.map(w=>w[0]).join(" · "))}</p></details><p>圈出漏音或错字，遮住参考再写一次。${core.courseKey()!=="week1"?"再按本课句型写一句，并检查助词和词尾。":"最后打乱顺序，逐字检查已学假名。"}</p><p class="study-note">纸上自练只记完成，不算自动正确率。</p></div>`;
     const sections=[
       ["recall","课前独立回忆"],["teaching","本课讲解与例子"],
-      ["foundation","音形／词句基础练习"],["application",core.courseKey()==="week2"?"句型应用与阅读":"无选项词义回忆"],
+      ["foundation","音形／词句基础练习"],["application",core.courseKey()!=="week1"?"句型应用与阅读":"无选项词义回忆"],
       ["dictation","耳机听写"],["listening","理解与分层精听"],
       ["write","遮答案书写与纠错"],["combination","组合巩固"],["retry","错题复习重做"]
     ];
@@ -5550,7 +5736,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
       const node=document.createElement("details");node.className="lesson-disclosure";node.dataset.taskCategory=category;
       node.innerHTML=`<summary><span><strong>${title}</strong></span></summary><div class="lesson-step"><div class="task-stack">${items.map(item=>{
         const m=core.meta(item.id),kind=item.kind;
-        return `<article class="subtask-card"><p class="subtask-kicker">${kind==="retry"?"旧错题 · 新尝试":category==="combination"?"已学词组合巩固":"未作答练习"}</p><h4>${esc(m.prompt)}</h4>${m.speech?`<button class="btn btn-secondary btn-small" data-play-task="${item.id}">播放</button>`:""}<label class="study-note" for="answer-${item.id}">独立作答；不会可填「不知道」</label>${m.type==="input"?`<input id="answer-${item.id}" class="text-answer subtask-input" data-task-input="${item.id}" autocomplete="off">`:`<fieldset class="practice compact">${core.orderedOptions(m.options,item.id).map(o=>`<label><input type="radio" name="${item.id}" value="${esc(o)}"> ${esc(o)}</label>`).join("")}</fieldset>`}<button data-check-task="${item.id}" hidden>检查本题</button><p class="feedback" role="status"></p></article>`;
+        return `<article class="subtask-card"><p class="subtask-kicker">${kind==="retry"?"旧错题 · 新尝试":category==="combination"?"讲解后练习 · 已学词组合巩固":"讲解后练习"}</p><h4>${esc(m.prompt)}</h4>${m.speech?`<button class="btn btn-secondary btn-small" data-play-task="${item.id}">播放</button>`:""}<label class="study-note" for="answer-${item.id}">独立作答；不会可填「不知道」</label>${m.type==="input"?`<input id="answer-${item.id}" class="text-answer subtask-input" data-task-input="${item.id}" autocomplete="off">`:`<fieldset class="practice compact">${core.orderedOptions(m.options,item.id).map(o=>`<label><input type="radio" name="${item.id}" value="${esc(o)}"> ${esc(o)}</label>`).join("")}</fieldset>`}<button data-check-task="${item.id}" hidden>检查本题</button><p class="feedback" role="status"></p></article>`;
       }).join("")}</div></div>`;
       period.append(node);
       $$("[data-play-task]",node).forEach(b=>b.addEventListener("click",()=>core.speak(core.meta(b.dataset.playTask).speech)));
@@ -5565,10 +5751,10 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     if(!original)return;
     original.dataset.nightStep="read";
     $("summary strong",original).textContent="朗读 · 核对音形";
-    $(".shadow-text",original).textContent=material.words.map(w=>w[0]).join(" · ")+(core.courseKey()==="week2"?"；"+window.ModiDepth.units[core.state.activeDay].audio:"");
+    $(".shadow-text",original).textContent=material.words.map(w=>w[0]).join(" · ")+(core.courseKey()!=="week1"?"；"+window.ModiDepth.units[core.state.activeDay].audio:"");
     ["shadow","recall"].forEach(step=>{
       const node=document.createElement("details");node.className="lesson-disclosure";node.dataset.nightStep=step;
-      const text=core.courseKey()==="week2"?window.ModiDepth.units[core.state.activeDay].audio:material.words.map(w=>w[0]).join("。");
+      const text=core.courseKey()!=="week1"?window.ModiDepth.units[core.state.activeDay].audio:material.words.map(w=>w[0]).join("。");
       node.innerHTML=`<summary><span><strong>${step==="shadow"?"跟读 · 分段到连读":"遮文复现 · 看意思说日语"}</strong></span></summary><div class="lesson-step">${step==="shadow"?`<p lang="ja">${esc(text)}</p><button class="btn btn-secondary" data-night-audio>播放本课示范</button><p>听一遍，分词或分句跟读；再连读一遍，回听卡住的音。</p>`:`<div class="paper-prompts">${material.words.map(w=>`<span>${esc(w[1])}</span>`).join("")}</div><p>遮住日语，按中文尝试说出。句型课再口头复现本课关键句。</p><details class="question-recap"><summary>尝试后核对日语</summary><p lang="ja">${esc(text)}</p></details>`}</div>`;
       node.querySelector("[data-night-audio]")?.addEventListener("click",()=>core.speak(text));
       period.append(node);
@@ -5622,8 +5808,8 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     const allCompleted=core.lessons().every((_,i)=>{
       return core.partComplete(i,"morning") && core.partComplete(i,"night") && core.progress(i).percent===100;
     });
-    host.innerHTML=`<div class="study-tools"><label for="course-book">课程册</label><select id="course-book"><option value="week1">假名起步 · 第 1 册</option><option value="week2">句型与强化 · 第 2 册</option></select></div>
-      ${core.newPlanActive()?`<div class="course-update-note"><strong id="supplement-status"></strong><p>${core.state.activePeriod==="night"?"朗读 → 分段跟读 → 遮文复现":"回忆 → 讲解 → 应用 → 听写／精听 → 书写纠错"}</p><small>${core.state.activePeriod==="night"?"10–15 分钟":"45–60 分钟"}为编排预算，按实际练习调整。</small>${core.state.activePeriod==="morning"&&core.dailyPlan(core.state.activeDay).shortages.some(s=>s.category!=="combination"&&s.category!=="recall")?'<p>部分题型的新题不足，本课仍是补充练习；完成后请继续下一课。</p>':""}</div>`:""}
+    host.innerHTML=`<div class="study-tools"><label for="course-book">课程册</label><select id="course-book"><option value="week1">假名起步 · 第 1 册</option><option value="week2">句型与强化 · 第 2 册</option><option value="week3">N3 强化 · 第 3 周</option></select></div>
+      ${core.newPlanActive()?`<div class="course-update-note"><strong id="supplement-status"></strong><p>${core.state.activePeriod==="night"?"朗读 → 分段跟读 → 遮文复现":"回忆 → 讲解 → 应用 → 听写／精听 → 书写纠错"}</p><small>${core.state.activePeriod==="night"?"20–25 分钟":"30–40 分钟"}为本周编排预算，按实际练习调整。</small>${core.state.activePeriod==="morning"&&core.dailyPlan(core.state.activeDay).shortages.some(s=>s.category!=="combination"&&s.category!=="recall")?'<p>部分题型的新题不足，本课仍是补充练习；完成后请继续下一课。</p>':""}</div>`:""}
       ${core.courseKey()==="week1" && allCompleted?'<p class="study-note">本册已完成，可以进入第 2 册。</p>':""}
       <div class="learning-start"><button class="btn btn-primary" id="deck-learn">开始学习卷</button></div>
       <div class="study-tabs" role="tablist" aria-label="本课学习工具"><button role="tab" data-mode="words">词卡</button><button role="tab" data-mode="groups">学习卷</button><button role="tab" data-mode="summary">完成情况</button></div>
@@ -6051,7 +6237,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
         const studied=events.some(e=>e.source==="course"&&dayKey(e.at)===key)||core.state.systemCourse?.days.includes(key);
         return `<button type="button" class="calendar-day ${key===core.today()?"is-today":""} ${milestone?"is-milestone":""}" data-date="${key}" aria-label="${key}${milestone?"，"+milestone.title+"阶段检查":""}${marked?"，时段已打卡":studied?"，有学习记录":""}">${i+1}<small>${milestone?"阶段":marked?"打卡":studied?"已学":""}</small></button>`;
       }).join("")}</div><p class="calendar-legend">“阶段”＝特别标志 · “已学”＝有答题记录 · “打卡”＝新增日历记录中的时段确认。点日期查看。</p><button class="btn btn-quiet btn-small" id="calendar-today">回到今天</button></div>`;
-    $("#calendar-host").insertAdjacentHTML("afterbegin",`<details class="report-data-tools"><summary>2027 年 N3 → N2 目标路线</summary><p>11 月 2 日起：日间 45–60 分钟预算（耳机可听），晚间 10–15 分钟预算（朗读、跟读）。周一至周六学习，周日复盘或周测。</p><ol><li>2026 年 11 月：假名巩固与 N5 起步</li><li>12 月至 2027 年 1 月：N5 → N4</li><li>2–3 月：N4 巩固 → N3</li><li>4–5 月：N3 综合，稳定后接触 N2 衔接</li><li>6 月至七月场：N3 模拟与修复</li><li>七月考试后至 9 月：继续推进 N2</li><li>10–11 月至十二月场：N2 综合模拟与冲刺</li></ol><p>七月 N3、十二月 N2；规划日期 2027-07-04、2027-12-05 按规则推算，正式公告待核对。系统课与分级库现可学习；阶段末需完整题型和真人听力证据，不凭短卷自动通过。</p></details>`);
+    $("#calendar-host").insertAdjacentHTML("afterbegin",`<details class="report-data-tools"><summary>2027 年 N3 → N2 目标路线</summary><p>本周：日间 30–40 分钟（耳机可听），晚间 20–25 分钟（朗读、跟读）。周一至周六学习，周日复盘或周测。</p><ol><li>2026 年 11 月：假名巩固与 N5 起步</li><li>12 月至 2027 年 1 月：N5 → N4</li><li>2–3 月：N4 巩固 → N3</li><li>4–5 月：N3 综合，稳定后接触 N2 衔接</li><li>6 月至七月场：N3 模拟与修复</li><li>七月考试后至 9 月：继续推进 N2</li><li>10–11 月至十二月场：N2 综合模拟与冲刺</li></ol><p>七月 N3、十二月 N2；规划日期 2027-07-04、2027-12-05 按规则推算，正式公告待核对。系统课与分级库现可学习；阶段末需完整题型和真人听力证据，不凭短卷自动通过。</p></details>`);
     document.querySelectorAll("[data-phase]").forEach(b=>b.addEventListener("click",()=>openDate(list.find(p=>p.id===b.dataset.phase).date,b.dataset.phase)));
     document.querySelectorAll("[data-date]").forEach(b=>b.addEventListener("click",()=>openDate(b.dataset.date)));
     const shift=n=>{month=add(`${month}-15`,n*31).slice(0,7);render();};
@@ -6076,7 +6262,7 @@ window.ModiPronunciationRecordings={"ふ": {"src": "media/r42/01e93b8f0a781c7a4e
     }
     if(future&&key>="2026-11-02") {
       const heading=[...document.querySelectorAll("#calendar-detail-body h3")].find(h=>h.textContent==="预计每日安排");
-      heading.nextElementSibling.textContent="周一至周六：日间旧项回忆、讲解与主练习、耳机听辨、8 题词块巩固（建议 45–60 分钟）；晚间朗读、跟读当天内容（10–15 分钟）。周日约 30 分钟复盘或周测。后续阶段课件逐步更新。";
+      heading.nextElementSibling.textContent="周一至周六：日间旧项回忆、讲解与主练习、耳机听辨、8 题词块巩固（30–40 分钟）；晚间朗读、跟读当天内容（20–25 分钟）。周日约 30 分钟复盘或周测。后续阶段课件逐步更新。";
     }
     if(!today&&!future&&sessions.length) {
       document.querySelectorAll("#calendar-detail-body ul li").forEach((node,i)=>{if(sessions[i]?.practice)node.textContent=`${sessions[i].title} · 晚间朗读、跟读${sessions[i].part?"已确认":"待确认"}（不计题数）`;});
